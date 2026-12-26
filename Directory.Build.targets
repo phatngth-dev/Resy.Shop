@@ -1,0 +1,15 @@
+<Project>
+  <!-- Publishable hosts only: AOT/trimming are opted in per publishable application, never for libraries, test projects or build-time tooling. TFM/nullable/usings still come from Directory.Build.props. PublishTrimmed stays false in Directory.Build.props; trimming/AOT take effect only when a host is actually published with an AOT/trim profile. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0' and '$(OutputType)' == 'Exe' and '$(IsTestProject)' != 'true'">
+    <IsTrimmable>true</IsTrimmable>
+    <EnableAot>true</EnableAot>
+  </PropertyGroup>
+  <!-- MTP code-coverage extension (Microsoft.Testing.Extensions.CodeCoverage, pinned centrally in
+       Directory.Packages.props): required by every runnable test project for `dotnet test` with the MTP coverage switch.
+       Scoped to executable test projects only, so libraries and scaffold test projects with 0 .cs (no
+       OutputType=Exe) are exempt — only implemented test projects pick up the reference. Refresh the
+       affected packages.lock.json files with `dotnet restore` (slightly broader than pilot BB-001). -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true' and '$(OutputType)' == 'Exe'">
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+</Project>
